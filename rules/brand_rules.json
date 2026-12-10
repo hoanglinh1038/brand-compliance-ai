@@ -1,0 +1,148 @@
+{
+  "check": "brand",
+  "version": "1.0.0",
+  "brand": "Bank of Melbourne",
+  "source": "BOM-BG-2019",
+  "notes": "Quotes are verbatim from Bank of Melbourne Brand Guidelines, April 2019 (see SOURCES.md), including the original typo in BR-08. Page numbers are the printed page numbers.",
+  "palette": {
+    "core": [
+      { "name": "Melbourne Purple", "hex": "#534891", "cmyk": "C77 M75 Y0 K10", "pantone": "PMS 7670 C / PMS 2370 U" },
+      { "name": "White", "hex": "#FFFFFF" }
+    ],
+    "accent_digital_only": [
+      { "name": "Dark Purple", "hex": "#20024E" },
+      { "name": "Mid Purple", "hex": "#685AC0" },
+      { "name": "Light Purple", "hex": "#A094FC" },
+      { "name": "Orange", "hex": "#D73B00", "usage": "website buttons and links only" }
+    ]
+  },
+  "fonts": { "primary": "Brown (Regular, Light, Bold)", "approved_substitute": "Arial" },
+  "rules": [
+    {
+      "id": "BR-01",
+      "title": "Melbourne Purple is the main colour",
+      "section": "2.0 Brand Components, Melbourne Purple",
+      "page": 9,
+      "quote": "Melbourne Purple should be used for almost all graphic treatments including text.",
+      "violation_signals": [
+        "Dominant colour is not Melbourne Purple (#534891) or white",
+        "Headline or body text in a colour other than Melbourne Purple or white"
+      ],
+      "example_violation": "Brochure with a teal background and red headline (sample asset A03)",
+      "default_severity": "fail"
+    },
+    {
+      "id": "BR-02",
+      "title": "Accent colours are restricted",
+      "section": "5.0 Brand Colours, Colour Palette",
+      "page": 34,
+      "quote": "Orange is used for buttons and links on the Bank of Melbourne website only.",
+      "violation_signals": [
+        "Orange (#D73B00) used on printed artwork",
+        "Colours that are not in the palette at all"
+      ],
+      "example_violation": "Printed flyer with an orange headline band",
+      "default_severity": "needs_review"
+    },
+    {
+      "id": "BR-03",
+      "title": "Brand font is Brown; Arial is the only substitute",
+      "section": "7.0 Typography, Our Brand Fonts",
+      "page": 41,
+      "quote": "Arial is the only approved substitute.",
+      "violation_signals": [
+        "Serif, script or display fonts in headlines or body copy",
+        "Mixing several font families"
+      ],
+      "example_violation": "Headline set in a script font (sample asset A03)",
+      "default_severity": "fail"
+    },
+    {
+      "id": "BR-04",
+      "title": "Never distort the logo",
+      "section": "4.0 Logos, Using the Logos",
+      "page": 29,
+      "quote": "Never distort or skew the logo.",
+      "violation_signals": [
+        "Shield noticeably wider or narrower than its normal proportions",
+        "Logo rotated or skewed"
+      ],
+      "example_violation": "Logo stretched horizontally (sample asset A03)",
+      "default_severity": "fail"
+    },
+    {
+      "id": "BR-05",
+      "title": "Do not recolour the logo",
+      "section": "4.0 Logos, Using the Logos",
+      "page": 29,
+      "quote": "Don’t change the colour of the logo.",
+      "violation_signals": [
+        "Logo in red, green or any colour other than purple, white, black or the full-colour version"
+      ],
+      "example_violation": "Red shield logo",
+      "default_severity": "fail"
+    },
+    {
+      "id": "BR-06",
+      "title": "Keep clear space around the logo",
+      "section": "4.0 Logos, Clearance & Minimum Size",
+      "page": 28,
+      "quote": "It is important to avoid placing text or imagery too close to the logo.",
+      "violation_signals": [
+        "Text or images touching or overlapping the logo",
+        "Less than about half a shield width of space around it"
+      ],
+      "example_violation": "Headline running into the logo",
+      "default_severity": "needs_review"
+    },
+    {
+      "id": "BR-07",
+      "title": "Do not place the logo on busy images",
+      "section": "4.0 Logos, Using the Logos",
+      "page": 29,
+      "quote": "Do not place the logo on any image that reduces the legibility of the logo.",
+      "violation_signals": [
+        "Logo over a photo or pattern that makes it hard to read"
+      ],
+      "example_violation": "White logo over a bright crowd photo",
+      "default_severity": "needs_review"
+    },
+    {
+      "id": "BR-08",
+      "title": "Use at least three of the four brand codes",
+      "section": "2.0 Brand Components, Brand Codes",
+      "page": 8,
+      "quote": "All Bank of Melbourne marketing and brand assets must included a minimum of three out of the four brand codes.",
+      "violation_signals": [
+        "Fewer than three of: Melbourne Purple, the Shield, the You/We Split, the Line of Progress"
+      ],
+      "example_violation": "Banner with only the logo on a photo background",
+      "default_severity": "needs_review"
+    },
+    {
+      "id": "BR-09",
+      "title": "Headlines end with a full stop",
+      "section": "3.0 Voice & Language, Grammar Rules",
+      "page": 22,
+      "quote": "Headlines must always include a full stop.",
+      "violation_signals": [
+        "Headline without a full stop, or ending with an exclamation mark"
+      ],
+      "example_violation": "\"Save more today!\"",
+      "default_severity": "needs_review"
+    },
+    {
+      "id": "BR-10",
+      "title": "Terms & conditions at the base in Brown Light",
+      "section": "2.0 Brand Components, Components Overview",
+      "page": 17,
+      "quote": "Our terms & conditions must be written in Brown Light at the base of the artwork.",
+      "violation_signals": [
+        "T&Cs placed at the top or middle of the artwork",
+        "T&Cs in bold or a different font"
+      ],
+      "example_violation": "T&Cs block placed under the headline",
+      "default_severity": "needs_review"
+    }
+  ]
+}

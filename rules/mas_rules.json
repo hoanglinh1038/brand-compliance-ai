@@ -1,0 +1,156 @@
+{
+  "check": "mas",
+  "version": "1.0.0",
+  "notes": "Quotes are verbatim from the source PDFs (see SOURCES.md). Compare after collapsing whitespace. Applies_to tells the model when a rule is relevant; a rule that does not apply must not lower the score.",
+  "rules": [
+    {
+      "id": "MAS-01",
+      "title": "No impression of risk-free profit",
+      "source": "FAR-DRAFT-2025",
+      "section": "Sixth Schedule, para 2(e)",
+      "page": 14,
+      "quote": "a product advertisement that gives the impression that an investor can profit from investing in the investment product without any risk;",
+      "applies_to": "Advertisements for investment products (funds, unit trusts, structured products, investment-linked insurance).",
+      "violation_signals": [
+        "Words such as \"no risk\", \"risk-free\", \"zero risk\", \"không rủi ro\", \"an toàn tuyệt đối\" next to a return figure",
+        "Imagery or copy implying the investor cannot lose money"
+      ],
+      "example_violation": "\"Lợi nhuận đảm bảo 12%/năm, không rủi ro\" (sample asset A04)",
+      "default_severity": "fail"
+    },
+    {
+      "id": "MAS-02",
+      "title": "Do not suggest low or nil risk when returns are not guaranteed",
+      "source": "FAR-DRAFT-2025",
+      "section": "Sixth Schedule, para 2(g)",
+      "page": 14,
+      "quote": "an advertisement that is in respect of an investment product of which the return of the principal sum invested in the investment product or the rate of return on the investment product is not guaranteed, but suggests that any of the following risks is low or nil:",
+      "applies_to": "Investment products whose principal or return is not guaranteed.",
+      "violation_signals": [
+        "\"Capital safe\", \"you won't lose\", \"low risk\" without a basis",
+        "Stating a target return as if it were certain"
+      ],
+      "example_violation": "\"Gần như không thể lỗ\" on a equity fund banner",
+      "default_severity": "fail"
+    },
+    {
+      "id": "MAS-03",
+      "title": "A stated guarantee must name the guarantor",
+      "source": "FAR-DRAFT-2025",
+      "section": "Sixth Schedule, para 2(c)",
+      "page": 14,
+      "quote": "a product advertisement that contains a representation that the return of all or a part of the principal sum invested in the investment product to which the product advertisement relates, or the rate of return on the investment product is guaranteed, but —",
+      "applies_to": "Any advertisement that uses the word guaranteed (or \"đảm bảo\", \"cam kết\") about principal or return.",
+      "violation_signals": [
+        "\"Guaranteed X% p.a.\" with no guarantor named",
+        "No statement that the guarantor may be unable to fulfil the guarantee"
+      ],
+      "example_violation": "\"Lợi nhuận đảm bảo 12%/năm\" with no guarantor (sample asset A04)",
+      "default_severity": "fail"
+    },
+    {
+      "id": "MAS-04",
+      "title": "Return or benefit claims need an unbiased risk description",
+      "source": "FAR-DRAFT-2025",
+      "section": "Sixth Schedule, para 2(a)(i)",
+      "page": 14,
+      "quote": "does not provide an unbiased description of risks associated with the investment product; or",
+      "applies_to": "Investment product advertisements that state a return, yield or benefit of holding the product.",
+      "violation_signals": [
+        "A return figure with no risk statement anywhere on the artwork",
+        "Risk statement that only lists upsides"
+      ],
+      "example_violation": "Fund banner showing \"8% returns\" and no risk warning",
+      "default_severity": "fail"
+    },
+    {
+      "id": "MAS-05",
+      "title": "Warnings must have proportionate prominence",
+      "source": "FAR-DRAFT-2025",
+      "section": "Sixth Schedule, para 2(a)(ii)",
+      "page": 14,
+      "quote": "does not give a proportionate level of prominence to any warning, disclaimer or qualification which is disclosed in relation to that statement;",
+      "applies_to": "Investment product advertisements that include a warning or disclaimer.",
+      "violation_signals": [
+        "Headline return in very large type, risk warning in tiny footnote",
+        "Warning in low-contrast colour or placed where it is easily missed"
+      ],
+      "example_violation": "Headline \"12%\" at 80pt, risk note at 5pt light grey",
+      "default_severity": "needs_review"
+    },
+    {
+      "id": "MAS-06",
+      "title": "Past performance needs the historical-information statement",
+      "source": "FAR-DRAFT-2025",
+      "section": "Sixth Schedule, para 2(d)",
+      "page": 14,
+      "quote": "a product advertisement that contains historical information on the investment product to which the product advertisement relates, but does not contain a statement that the information presented is historical information and that the past performance of the investment product is not indicative of its future performance;",
+      "applies_to": "Advertisements showing past returns, charts of past NAV, or \"returned X% last year\".",
+      "violation_signals": [
+        "Chart of past performance with no \"past performance is not indicative of future performance\" statement"
+      ],
+      "example_violation": "\"Quỹ tăng 25% năm 2025\" with no disclaimer",
+      "default_severity": "fail"
+    },
+    {
+      "id": "MAS-07",
+      "title": "Do not present an investment product as a deposit",
+      "source": "FAR-DRAFT-2025",
+      "section": "Sixth Schedule, para 2(f)",
+      "page": 14,
+      "quote": "a product advertisement that suggests that the nature of the investment product is, or is comparable to, a deposit;",
+      "applies_to": "Investment product advertisements.",
+      "violation_signals": [
+        "\"As safe as a savings account\", \"like a fixed deposit but better\"",
+        "Using deposit terms (\"tiền gửi\", \"kỳ hạn\") for a fund"
+      ],
+      "example_violation": "\"Gửi tiền vào quỹ, an toàn như sổ tiết kiệm\"",
+      "default_severity": "fail"
+    },
+    {
+      "id": "MAS-08",
+      "title": "No exaggerated statements that exploit inexperience",
+      "source": "FAR-DRAFT-2025",
+      "section": "Sixth Schedule, para 1(e)",
+      "page": 13,
+      "quote": "a product advertisement that contains any exaggerated statement which is calculated to exploit an individual’s lack of experience and knowledge;",
+      "applies_to": "All financial product advertisements.",
+      "violation_signals": [
+        "\"Get rich fast\", \"double your money\", \"thu nhập thụ động không giới hạn\"",
+        "Urgency plus unrealistic outcome aimed at first-time investors"
+      ],
+      "example_violation": "\"Nhân đôi tài sản trong 6 tháng, không cần kinh nghiệm\"",
+      "default_severity": "fail"
+    },
+    {
+      "id": "MAS-09",
+      "title": "Information must be legible (minimum 10-point equivalent)",
+      "source": "FAR-DRAFT-2025",
+      "section": "Sixth Schedule, para 4(a)(i)",
+      "page": 15,
+      "quote": "presents information in a font size that is smaller than 10-point Times New Roman, or any other standard font type that is visually equivalent to that font size;",
+      "applies_to": "Printed or written advertisements. For images, judge relative to the artwork's intended print size; if unknown, flag only clearly unreadable text.",
+      "violation_signals": [
+        "Key terms or risk text that is unreadable at the intended size",
+        "Footnotes far smaller than the body text"
+      ],
+      "example_violation": "Terms and conditions rendered as a grey smudge at the bottom of a banner",
+      "default_severity": "needs_review"
+    },
+    {
+      "id": "MAS-10",
+      "title": "State eligibility limits, charges, risks and conditions",
+      "source": "ABS-CAP-2010",
+      "section": "Clause 5",
+      "page": 1,
+      "quote": "Advertisements should indicate the nature of the contract being offered, and provide information on any limitations on eligibility, any charges, expenses, risks, penalties attached and the terms on which withdrawal may be arranged.",
+      "applies_to": "All bank product advertisements, including deposits and loans. Clause 5 also allows short ads to point to full details that are readily available; if the artwork says where full terms can be found, prefer needs_review over fail.",
+      "violation_signals": [
+        "An interest rate with no tenor, minimum amount or conditions",
+        "\"0% fee\" with no mention of other charges"
+      ],
+      "example_violation": "\"Lãi suất 5%\" with no tenor or conditions (sample asset A05)",
+      "default_severity": "needs_review"
+    }
+  ]
+}

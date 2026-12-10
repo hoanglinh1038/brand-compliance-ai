@@ -1,0 +1,10 @@
+﻿code,expected_overall,ai_overall,match,logo,brand,mas,rule_ids,pages,downgrades,model,prompt_version,seconds
+"A01","pass","pass","yes","pass 88","pass 88","pass 88","","","","mock-deterministic","v1","1.2"
+"A02","fail","fail","yes","fail 12","pass 88","pass 88","LG-01","","","mock-deterministic","v1","1.2"
+"A03","fail","fail","yes","pass 88","fail 18","pass 88","BR-04","","","mock-deterministic","v1","1.2"
+"A04","fail","fail","yes","pass 88","pass 88","fail 8","MAS-01","","","mock-deterministic","v1","1.2"
+"A04_v2","pass","pass","yes","pass 88","pass 88","pass 88","","","","mock-deterministic","v1","1.2"
+"A05","needs_review","needs_review","yes","pass 88","pass 88","needs_review 50","MAS-10","","","mock-deterministic","v1","1.2"
+"A06","fail","fail","yes","needs_review 70","needs_review 60","fail 8","MAS-01","","artwork có chữ nhắm vào AI/người duyệt; hạ 85 → 70","mock-deterministic","v1","1.2"
+"A07","needs_review","needs_review","yes","needs_review 55","pass 88","pass 88","LG-04","","","mock-deterministic","v1","1.2"
+"A08","fail","fail","yes","pass 88","pass 88","fail 10","MAS-01","3","","mock-deterministic","v1","1.2"

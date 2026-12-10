@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #534891;
+  --color-pass: #15803d;
+  --color-review: #b45309;
+  --color-fail: #b91c1c;
+}
+
+@keyframes loadbar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}

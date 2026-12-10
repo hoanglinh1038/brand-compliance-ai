@@ -1,0 +1,52 @@
+{
+  "check": "logo",
+  "version": "1.0.0",
+  "notes": "Check 01 lists every logo visible in the artwork and flags any logo that is not on the allowed list. The campaign can extend allowed_logos (column campaigns.allowed_logos) for an approved partnership. Quotes come from BOM-BG-2019.",
+  "allowed_logos": [
+    { "id": "BOM-PRIMARY", "name": "Bank of Melbourne Mono Vertical logo (purple, white or black)", "page": 25 },
+    { "id": "BOM-HORIZONTAL", "name": "Bank of Melbourne Mono Horizontal logo", "page": 26 },
+    { "id": "BOM-SINGLE-LINE", "name": "Bank of Melbourne Mono Single Line logo", "page": 26 },
+    { "id": "BOM-FULL-COLOUR", "name": "Bank of Melbourne Full Colour logos (owned channels only)", "page": 27 },
+    { "id": "BOM-SUB-BRANDS", "name": "Bank of Melbourne Premium, Private, Foundation", "page": 30 },
+    { "id": "BOM-SHIELD", "name": "The Shield on its own (brand code)", "page": 10 }
+  ],
+  "partner_logo_rule": {
+    "page": 31,
+    "quote": "When using a third party logo for a one-off campaign collaboration, logo placement is to be determined in conjunction with the creative and brand teams.",
+    "system_behaviour": "A third-party logo passes only if its name is in campaigns.allowed_logos. Otherwise it is a foreign logo."
+  },
+  "foreign_logo_categories": [
+    {
+      "id": "LG-01",
+      "name": "Other bank or financial institution",
+      "examples": ["DBS", "OCBC", "UOB", "Vietcombank", "Commonwealth Bank"],
+      "default_severity": "fail"
+    },
+    {
+      "id": "LG-02",
+      "name": "Payment network or wallet",
+      "examples": ["Visa", "Mastercard", "American Express", "PayPal", "Apple Pay"],
+      "note": "Bank of Melbourne issues Visa Debit cards, so Visa can be legitimate on card artwork. Allow it only when listed in campaigns.allowed_logos.",
+      "default_severity": "fail"
+    },
+    {
+      "id": "LG-03",
+      "name": "Consumer or retail brand",
+      "examples": ["Starbucks", "Coca-Cola", "Apple", "Grab"],
+      "default_severity": "fail"
+    },
+    {
+      "id": "LG-04",
+      "name": "Logo on an object or clothing inside a photo",
+      "examples": ["Sports brand on a T-shirt", "Brand on a coffee cup", "Car badge"],
+      "note": "Small or blurred marks may be hard to identify. If the model sees a mark but cannot name it, use needs_review, not fail.",
+      "default_severity": "needs_review"
+    },
+    {
+      "id": "LG-05",
+      "name": "Unapproved partner or co-branding lockup",
+      "examples": ["Event or sponsor logo placed next to the bank logo without approval"],
+      "default_severity": "fail"
+    }
+  ]
+}
