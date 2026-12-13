@@ -15,6 +15,9 @@ import { formatDate, formatNumber } from "@/lib/format";
 const KIND_LABEL: Record<string, string> = { brand_guideline: "Brand guideline", regulation: "Regulation", other: "Other" };
 const STATUS_ORDER = ["scoring", "scoring_failed", "in_review", "approved", "rejected", "released"];
 
+// Uploads and Rescore start scoring after the response (lib/jobs/kick.ts); a live model needs up to a minute.
+export const maxDuration = 60;
+
 export default async function CampaignPage({
   params,
   searchParams,

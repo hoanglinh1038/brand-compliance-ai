@@ -15,6 +15,9 @@ import { formatDateTime, formatTime } from "@/lib/format";
  * Version page = the review screen (8.2): artwork on the left, the three checks on the right.
  * The same page holds the checker's decision (8.3), the admin's release (9.2), rescore (7.2) and history (10.1).
  */
+// Uploads and Rescore start scoring after the response (lib/jobs/kick.ts); a live model needs up to a minute.
+export const maxDuration = 60;
+
 export default async function VersionPage({
   params,
   searchParams,

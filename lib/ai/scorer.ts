@@ -33,25 +33,32 @@ export async function scoreArtwork(
   onProgress?: (doneChecks: number, check: CheckType) => Promise<void> | void,
   provider: ScoringProvider = getProvider(),
 ): Promise<{ results: CheckRecord[]; overall: Verdict | null }> {
-  const results: CheckRecord[] = [];
-  for (const [i, check] of CHECKS.entries()) {
-    await onProgress?.(i, check);
-    const system = buildSystemPrompt({ check, campaignAllowedLogos: ctx.allowedLogos, guidelineText: ctx.guidelineText });
-    const res = await withTimeout(
-      provider.score({ check, system, userText: buildUserText(check, file.name), file }),
-      CALL_TIMEOUT_MS + 5_000,
-      `${check} check`,
-    );
-    const final = postprocess(check, res.output, { guidelineText: ctx.guidelineText });
-    results.push({
-      ...final,
-      model_version: res.model_version,
-      prompt_version: PROMPT_VERSION,
-      input_tokens: res.input_tokens,
-      output_tokens: res.output_tokens,
-      latency_ms: res.latency_ms,
-      raw_response: { ...(res.raw as object), artwork_text: res.output.artwork_text, model_score: res.output.score },
-    });
-  }
+  // The three checks are independent, so they run in parallel: a live model takes about as long as the slowest
+  // check instead of the sum of all three, which keeps one job inside a serverless time limit.
+  // Progress counts finished checks (0, 1, 2) for the "check x of 3" display; results stay in CHECKS order.
+  let done = 0;
+  await onProgress?.(0, CHECKS[0]);
+  const results: CheckRecord[] = await Promise.all(
+    CHECKS.map(async (check) => {
+      const system = buildSystemPrompt({ check, campaignAllowedLogos: ctx.allowedLogos, guidelineText: ctx.guidelineText });
+      const res = await withTimeout(
+        provider.score({ check, system, userText: buildUserText(check, file.name), file }),
+        CALL_TIMEOUT_MS + 5_000,
+        `${check} check`,
+      );
+      const final = postprocess(check, res.output, { guidelineText: ctx.guidelineText });
+      done += 1;
+      if (done < CHECKS.length) await onProgress?.(done, check);
+      return {
+        ...final,
+        model_version: res.model_version,
+        prompt_version: PROMPT_VERSION,
+        input_tokens: res.input_tokens,
+        output_tokens: res.output_tokens,
+        latency_ms: res.latency_ms,
+        raw_response: { ...(res.raw as object), artwork_text: res.output.artwork_text, model_score: res.output.score },
+      };
+    }),
+  );
   return { results, overall: aggregate(results.map((r) => r.verdict)) };
 }

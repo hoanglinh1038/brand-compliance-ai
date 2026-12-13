@@ -8,6 +8,9 @@ import { DirectUploadForm } from "@/app/components/direct-upload";
 import { formatDateTime } from "@/lib/format";
 
 /** 6.4 Version history and side-by-side compare; 8.5 the maker sees the rejection comment and uploads a fix. */
+// Uploads and Rescore start scoring after the response (lib/jobs/kick.ts); a live model needs up to a minute.
+export const maxDuration = 60;
+
 export default async function AssetPage({
   params,
   searchParams,
