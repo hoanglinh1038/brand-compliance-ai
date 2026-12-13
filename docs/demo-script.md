@@ -4,7 +4,7 @@
 
 Each role lands on its own home page, with its own menu, role label and colour bar: **Maker** (blue) → *My work*, **Checker** (orange) → *Review overview*, **Admin** (violet) → *Dashboard*.
 
-Campaign: **SAVE-2026 "Year-end Savings & Investment 2026"**. Seeded assets: A01 "12-month fixed deposit banner" (Released), A02 "Card cashback social post" (In review, Fail), A05 "5% interest rate ad" (MAS check overridden, released), A06 "Growth Fund banner (agency draft)" (In review, prompt injection), A07 "Mobile payments lifestyle photo" (Scoring failed).
+Campaign: **SAVE-2026 "Year-end Savings & Investment 2026"**. Seeded assets: A01 "12-month fixed deposit banner" (Released), A02 "Card cashback social post" (In review, Fail), A04 "Growth Fund investment banner" (v1 Rejected, v2 In review), A05 "5% interest rate ad" (MAS check overridden, Approved, waiting for release), A06 "Growth Fund banner (agency draft)" (In review, prompt injection), A07 "Mobile payments lifestyle photo" (Scoring failed).
 
 | # | Time | Who | Do | Say / point at |
 |---|---|---|---|---|
