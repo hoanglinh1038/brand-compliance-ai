@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // /auth/confirm: opened from an invite link, before the invitee has a session.
 // /api/cron: called by Supabase pg_cron; the route checks its own token.
-const PUBLIC_PATHS = ["/login", "/auth/confirm", "/api/cron", "/api/dev-capture"];
+const PUBLIC_PATHS = ["/login", "/auth/confirm", "/api/cron"];
 
 /**
  * Làm mới session Supabase ở mỗi request và chặn người chưa đăng nhập:
