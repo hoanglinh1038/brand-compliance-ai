@@ -5,7 +5,7 @@ import { getCampaign } from "@/lib/services/campaigns";
 import { listDocuments } from "@/lib/services/documents";
 import { AppHeader, Flash, Forbidden, RoleBadges, STATUS_LABEL, buttonClass, inputClass } from "@/app/components/ui";
 import { updateCampaignAction, uploadGuidelineAction } from "../actions";
-import { uploadAssetAction } from "@/app/workflow-actions";
+import { DirectUploadForm } from "@/app/components/direct-upload";
 import { listAssets } from "@/lib/services/assets";
 import { overrideRates } from "@/lib/services/review";
 import { StatusBadge } from "@/app/components/status";
@@ -48,7 +48,6 @@ export default async function CampaignPage({
   const { campaign: c, my_roles, counts_by_status } = data;
   const isAdmin = my_roles.includes("admin");
   const isMaker = my_roles.includes("maker");
-  const uploadAsset = uploadAssetAction.bind(null, id);
   const update = updateCampaignAction.bind(null, id);
   const upload = uploadGuidelineAction.bind(null, id);
 
@@ -129,17 +128,7 @@ export default async function CampaignPage({
             </table>
           )}
           {isMaker && (
-            <form action={uploadAsset} className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-4">
-              <label className="min-w-56 flex-1 text-sm font-medium">
-                Asset name
-                <input name="name" required maxLength={200} placeholder="Q4 savings banner" className={inputClass} />
-              </label>
-              <label className="text-sm font-medium">
-                PNG, JPG or PDF file (max 20 MB)
-                <input name="file" type="file" accept="image/png,image/jpeg,application/pdf" required className="mt-1 block text-sm" />
-              </label>
-              <button className={buttonClass}>Upload</button>
-            </form>
+            <DirectUploadForm target={{ campaignId: id }} withName label="PNG, JPG or PDF file (max 20 MB)" button="Upload" />
           )}
         </section>
 

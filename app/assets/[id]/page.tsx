@@ -2,9 +2,9 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth/permissions";
 import { HttpError } from "@/lib/api/errors";
 import { getAsset } from "@/lib/services/assets";
-import { AppHeader, Flash, Forbidden, buttonClass } from "@/app/components/ui";
+import { AppHeader, Flash, Forbidden } from "@/app/components/ui";
 import { StatusBadge, VerdictBadge } from "@/app/components/status";
-import { uploadVersionAction } from "@/app/workflow-actions";
+import { DirectUploadForm } from "@/app/components/direct-upload";
 import { formatDateTime } from "@/lib/format";
 
 /** 6.4 Version history and side-by-side compare; 8.5 the maker sees the rejection comment and uploads a fix. */
@@ -38,7 +38,6 @@ export default async function AssetPage({
   const { asset, campaign, versions, my_roles } = data;
   const latest = versions[0];
   const canUpload = my_roles.includes("maker") && latest?.status !== "released";
-  const upload = uploadVersionAction.bind(null, id);
 
   // Compare: the two latest versions by default
   const a = versions.find((v) => v.id === sp.a) ?? versions[1];
@@ -108,13 +107,11 @@ export default async function AssetPage({
         </section>
 
         {canUpload && (
-          <form action={upload} className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-4">
-            <label className="text-sm font-medium">
-              Upload version {(latest?.version_no ?? 0) + 1}
-              <input name="file" type="file" accept="image/png,image/jpeg,application/pdf" required className="mt-1 block text-sm" />
-            </label>
-            <button className={buttonClass}>Upload new version</button>
-          </form>
+          <DirectUploadForm
+            target={{ assetId: id }}
+            label={`Upload version ${(latest?.version_no ?? 0) + 1} (PNG, JPG or PDF, max 20 MB)`}
+            button="Upload new version"
+          />
         )}
 
         {versions.length >= 2 && a && b && (

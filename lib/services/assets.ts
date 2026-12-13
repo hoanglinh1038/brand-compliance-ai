@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { campaignOfVersion, requireRole, type AppRole } from "@/lib/auth/permissions";
 import { HttpError } from "@/lib/api/errors";
-import { readUpload, safeFileName } from "@/lib/files";
+import { checkBytes, MAX_FILE_BYTES, readUpload, safeFileName, type AllowedMime, type CheckedFile } from "@/lib/files";
 import { aggregate, type CheckType, type Verdict } from "@/lib/scoring";
 import { scheduleScoring } from "@/lib/jobs/kick";
 
@@ -18,15 +18,19 @@ export type VersionStatus = "draft" | "scoring" | "scoring_failed" | "in_review"
 
 // ───────────────────────── 6.1 Upload ─────────────────────────
 
-/** Puts the file in storage, then calls the create_version RPC. If the RPC fails, the stored file is removed. */
-async function storeAndCreateVersion(campaignId: string, assetId: string, form: FormData) {
-  const file = await readUpload(form.get("file"), ["image/png", "image/jpeg", "application/pdf"]);
+const ASSET_TYPES: AllowedMime[] = ["image/png", "image/jpeg", "application/pdf"];
+
+/**
+ * Puts the file at its final storage path, then calls the create_version RPC. If the RPC fails, the stored file
+ * is removed. `incomingPath`: the browser already uploaded the bytes there (direct upload), so they are moved, not re-sent.
+ */
+async function storeAndCreateVersion(campaignId: string, assetId: string, file: CheckedFile, incomingPath?: string) {
   const path = `${campaignId}/${assetId}/${randomUUID()}-${safeFileName(file.name)}`;
 
   const admin = createAdminClient();
-  const { error: upErr } = await admin.storage
-    .from(ASSET_BUCKET)
-    .upload(path, file.bytes, { contentType: file.mime, upsert: false });
+  const { error: upErr } = incomingPath
+    ? await admin.storage.from(ASSET_BUCKET).move(incomingPath, path)
+    : await admin.storage.from(ASSET_BUCKET).upload(path, file.bytes, { contentType: file.mime, upsert: false });
   if (upErr) throw upErr;
 
   const supabase = await createClient();
@@ -47,34 +51,95 @@ async function storeAndCreateVersion(campaignId: string, assetId: string, form: 
   return data as { id: string; version_no: number; status: VersionStatus };
 }
 
-/** The maker creates a new asset with version 1. */
-export async function createAssetWithFile(campaignId: string, form: FormData) {
-  const { user } = await requireRole(campaignId, ["maker"]);
-  const name = AssetName.parse(form.get("name"));
-
+/** Creates the asset row, then version 1; an asset is never left without a version. */
+async function newAssetWithVersion(campaignId: string, userId: string, rawName: unknown, file: CheckedFile, incomingPath?: string) {
+  const name = AssetName.parse(rawName);
   const supabase = await createClient();
   const { data: asset, error } = await supabase
     .from("assets")
-    .insert({ campaign_id: campaignId, name, created_by: user.id })
+    .insert({ campaign_id: campaignId, name, created_by: userId })
     .select("id")
     .single();
   if (error) throw error;
 
   try {
-    const v = await storeAndCreateVersion(campaignId, asset.id, form);
+    const v = await storeAndCreateVersion(campaignId, asset.id, file, incomingPath);
     return { asset_id: asset.id as string, version: v };
   } catch (e) {
-    // Do not leave an asset without any version.
     await createAdminClient().from("assets").delete().eq("id", asset.id);
     throw e;
   }
+}
+
+/** The maker creates a new asset with version 1 (file sent through the server: API and small files). */
+export async function createAssetWithFile(campaignId: string, form: FormData) {
+  const { user } = await requireRole(campaignId, ["maker"]);
+  AssetName.parse(form.get("name"));
+  const file = await readUpload(form.get("file"), ASSET_TYPES);
+  return newAssetWithVersion(campaignId, user.id, form.get("name"), file);
 }
 
 /** The maker uploads version n+1 of an existing asset (e.g. after a rejection). Earlier versions are never overwritten. */
 export async function addVersion(assetId: string, form: FormData) {
   const campaignId = await campaignOfAsset(assetId);
   await requireRole(campaignId, ["maker"]);
-  return storeAndCreateVersion(campaignId, assetId, form);
+  const file = await readUpload(form.get("file"), ASSET_TYPES);
+  return storeAndCreateVersion(campaignId, assetId, file);
+}
+
+// ── Direct upload: the browser sends the bytes straight to storage, so large files never pass through
+// the web server (Vercel caps request bodies at about 4.5 MB). The server still checks everything afterwards.
+
+const UploadTarget = z.object({ campaignId: z.string().uuid().optional(), assetId: z.string().uuid().optional() });
+
+async function campaignOfTarget(raw: unknown) {
+  const t = UploadTarget.parse(raw);
+  if (t.assetId) return { campaignId: await campaignOfAsset(t.assetId), assetId: t.assetId };
+  if (t.campaignId) return { campaignId: t.campaignId, assetId: undefined };
+  throw new HttpError(400, "Missing campaign or asset.");
+}
+
+/** Step 1: a maker of the campaign gets a one-time signed URL to upload one file into a holding folder. */
+export async function prepareDirectUpload(target: unknown, fileName: unknown, size: unknown) {
+  const { campaignId } = await campaignOfTarget(target);
+  await requireRole(campaignId, ["maker"]);
+  const bytes = z.number().int().parse(size);
+  if (bytes <= 0) throw new HttpError(400, "Choose a file first.");
+  if (bytes > MAX_FILE_BYTES) throw new HttpError(413, "The file is larger than 20 MB.");
+
+  const path = `${campaignId}/incoming/${randomUUID()}-${safeFileName(z.string().max(300).parse(fileName))}`;
+  const { data, error } = await createAdminClient().storage.from(ASSET_BUCKET).createSignedUploadUrl(path);
+  if (error) throw error;
+  return { path: data.path, token: data.token };
+}
+
+/** Step 2: read the uploaded bytes back, check size, real type and sha256, then create the asset/version as usual. */
+export async function finishDirectUpload(target: unknown, input: { path: unknown; fileName: unknown; name?: unknown }) {
+  const { campaignId, assetId } = await campaignOfTarget(target);
+  const { user } = await requireRole(campaignId, ["maker"]);
+  const path = z.string().parse(input.path);
+  if (!path.startsWith(`${campaignId}/incoming/`) || path.includes("..")) throw new HttpError(400, "Invalid upload.");
+
+  const admin = createAdminClient();
+  const { data: blob, error } = await admin.storage.from(ASSET_BUCKET).download(path);
+  if (error || !blob) throw new HttpError(400, "The uploaded file was not found. Please upload it again.");
+
+  let file: CheckedFile;
+  try {
+    file = checkBytes(new Uint8Array(await blob.arrayBuffer()), z.string().max(300).parse(input.fileName), ASSET_TYPES);
+  } catch (e) {
+    await admin.storage.from(ASSET_BUCKET).remove([path]);
+    throw e;
+  }
+
+  try {
+    return assetId
+      ? { asset_id: assetId, version: await storeAndCreateVersion(campaignId, assetId, file, path) }
+      : await newAssetWithVersion(campaignId, user.id, input.name, file, path);
+  } catch (e) {
+    await admin.storage.from(ASSET_BUCKET).remove([path]); // no-op if it was already moved
+    throw e;
+  }
 }
 
 async function campaignOfAsset(assetId: string): Promise<string> {

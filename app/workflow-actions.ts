@@ -3,7 +3,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { errorMessage } from "@/lib/api/errors";
-import { addVersion, createAssetWithFile, requestRescore } from "@/lib/services/assets";
+import {
+  addVersion,
+  createAssetWithFile,
+  finishDirectUpload,
+  prepareDirectUpload,
+  requestRescore,
+} from "@/lib/services/assets";
 import { submitReview } from "@/lib/services/review";
 import { releaseVersion } from "@/lib/services/release";
 import { markRead } from "@/lib/services/notifications";
@@ -39,6 +45,37 @@ export async function uploadVersionAction(assetId: string, form: FormData) {
   }
   revalidatePath(`/assets/${assetId}`);
   go(`/versions/${versionId}`, "ok", "New version uploaded. The AI is scoring it.");
+}
+
+export type UploadTarget = { campaignId?: string; assetId?: string };
+
+/** Direct upload, step 1 (called from the browser): permission and size check, then a one-time upload URL. */
+export async function prepareUploadAction(
+  target: UploadTarget,
+  fileName: string,
+  size: number,
+): Promise<{ path: string; token: string } | { error: string }> {
+  try {
+    return await prepareDirectUpload(target, fileName, size);
+  } catch (e) {
+    return { error: errorMessage(e) };
+  }
+}
+
+/** Direct upload, step 2: the server checks the stored bytes and creates the version, then opens it. */
+export async function finishUploadAction(
+  target: UploadTarget,
+  input: { path: string; fileName: string; name?: string },
+): Promise<{ error: string }> {
+  let versionId: string;
+  try {
+    versionId = (await finishDirectUpload(target, input)).version.id;
+  } catch (e) {
+    return { error: errorMessage(e) };
+  }
+  if (target.assetId) revalidatePath(`/assets/${target.assetId}`);
+  if (target.campaignId) revalidatePath(`/campaigns/${target.campaignId}`);
+  go(`/versions/${versionId}`, "ok", "Uploaded. The AI is scoring in the background; this page updates itself.");
 }
 
 export async function rescoreAction(versionId: string) {

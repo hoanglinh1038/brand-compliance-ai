@@ -39,11 +39,19 @@ export async function readUpload(file: FormDataEntryValue | null, allowed: Allow
   if (file.size > MAX_FILE_BYTES) {
     throw new HttpError(413, "The file is larger than 20 MB.");
   }
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  return checkBytes(new Uint8Array(await file.arrayBuffer()), file.name, allowed);
+}
+
+export type CheckedFile = { bytes: Uint8Array; mime: AllowedMime; name: string; size: number; sha256: string };
+
+/** Size, real type (magic bytes) and sha256 of bytes already read, whether from a form or from storage. */
+export function checkBytes(bytes: Uint8Array, name: string, allowed: AllowedMime[]): CheckedFile {
+  if (bytes.length === 0) throw new HttpError(400, "Choose a file first.");
+  if (bytes.length > MAX_FILE_BYTES) throw new HttpError(413, "The file is larger than 20 MB.");
   const mime = sniffMime(bytes);
   if (!mime || !allowed.includes(mime)) {
     const names = allowed.map((m) => m.split("/")[1].toUpperCase()).join(", ");
     throw new HttpError(415, `Only ${names} files are accepted.`);
   }
-  return { bytes, mime, name: file.name, size: file.size, sha256: sha256Hex(bytes) };
+  return { bytes, mime, name, size: bytes.length, sha256: sha256Hex(bytes) };
 }

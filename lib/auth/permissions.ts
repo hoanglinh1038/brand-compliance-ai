@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
@@ -34,6 +35,21 @@ export async function getRoles(campaignId: string): Promise<AppRole[]> {
   if (error) throw error;
   return (data ?? []).map((r) => r.role as AppRole);
 }
+
+/**
+ * Every role the signed-in user holds in any campaign (deduplicated, admin → checker → maker).
+ * Decides which menu and home page they see; it is not a permission check (requireRole is).
+ * cache(): one query per request even though the header and the page both ask.
+ */
+export const myRoles = cache(async (): Promise<AppRole[]> => {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return [];
+  const { data, error } = await supabase.from("campaign_members").select("role").eq("user_id", auth.user.id);
+  if (error) throw error;
+  const held = new Set((data ?? []).map((r) => r.role as AppRole));
+  return (["admin", "checker", "maker"] as const).filter((r) => held.has(r));
+});
 
 /**
  * Called at the start of EVERY API route that touches a campaign (task 4.4).
